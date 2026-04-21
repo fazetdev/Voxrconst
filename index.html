@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldReport — Daily Site Voice Notes → Consultant-Ready Reports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sand: #F5EFE4;
+      --ink: #1A1610;
+      --amber: #D98A2E;
+      --steel: #3B4A5A;
+      --mist: #EAE4D8;
+      --white: #FDFAF5;
+      --ff-head: 'Syne', sans-serif;
+      --ff-body: 'DM Sans', sans-serif;
+      --max: 1160px;
+      --gap: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--sand);
+      color: var(--ink);
+      font-family: var(--ff-body);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fix 4: Texture moved to back to avoid tap interference */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-size: 256px;
+      pointer-events: none;
+      z-index: -1; 
+      opacity: 0.6;
+    }
+
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 var(--gap); }
+
+    /* NAVIGATION */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem var(--gap);
+      background: rgba(245, 239, 228, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(217, 138, 46, 0.15);
+    }
+
+    .nav-logo {
+      font-family: var(--ff-head);
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .nav-logo span { color: var(--amber); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
+    .nav-links a { text-decoration: none; color: var(--steel); font-weight: 500; font-size: 0.9rem; }
+    .nav-cta {
+      background: var(--amber);
+      color: white !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 4px;
+      font-weight: 600 !important;
+    }
+
+    /* HERO */
+    #hero {
+      padding-top: 7rem;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-family: var(--ff-head);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+    .hero-text em { color: var(--amber); font-style: normal; }
+
+    .authority-line {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.02em;
+    }
+    .report-types {
+      font-size: 0.8rem;
+      color: var(--steel);
+      font-weight: 500;
+      margin-top: 0.25rem;
+    }
+    .pain-trigger {
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      color: var(--steel);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: white;
+      padding: 0.9rem 2rem;
+      display: inline-block;
+      margin-top: 1.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 4px;
+      box-shadow: 0 4px 15px rgba(217, 138, 46, 0.3);
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .friction-killer {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--steel);
+    }
+
+    .trust-block {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--steel);
+      line-height: 1.8;
+    }
+    .trust-block b { color: var(--amber); }
+
+    /* HOW IT WORKS */
+    .process-flow {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--mist);
+    }
+    .process-label {
+      font-weight: 800;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--steel);
+      margin-bottom: 0.5rem;
+    }
+    .process-steps {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      align-items: center;
+    }
+    .process-steps span.step {
+      background: var(--white);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      border: 1px solid var(--mist);
+    }
+    .process-steps .arrow { color: var(--amber); font-weight: 700; }
+
+    /* SAMPLE BOXES */
+    .sample-box {
+      background: var(--white);
+      padding: 1.2rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border: 1px solid var(--mist);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .sample-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--amber);
+    }
+    .sample-box strong { display: block; margin-bottom: 0.5rem; color: var(--ink); }
+    .btn-view-pdf {
+      border: 1px solid var(--amber);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--amber);
+      border-radius: 4px;
+      display: inline-block;
+      margin: 0.5rem 0;
+      transition: 0.2s;
+    }
+    .btn-view-pdf:hover {
+      background: var(--amber);
+      color: white;
+    }
+    .sample-desc {
+      font-size: 11px;
+      color: var(--steel);
+      margin-top: 0.5rem;
+    }
+
+    /* PRICING */
+    #pricing { padding: 5rem 0; }
+    .section-title { text-align: center; margin-bottom: 2rem; }
+    .section-title h2 { font-family: var(--ff-head); font-size: 1.8rem; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+      margin-top: 1rem;
+    }
+    .price-card {
+      background: var(--white);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-radius: 12px;
+      border: 1px solid var(--mist);
+      transition: transform 0.2s;
+    }
+    .price-card:hover { transform: translateY(-5px); }
+    .price-card.featured {
+      background: var(--amber);
+      color: white;
+      border: none;
+    }
+    .price-card.featured .price-amount { color: white; }
+    .price-card.featured a { background: white; color: var(--amber); }
+    .price-amount {
+      font-family: var(--ff-head);
+      font-size: 3rem;
+      font-weight: 800;
+      margin: 0.5rem 0;
+      color: var(--ink);
+    }
+    .price-card a {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .price-card:not(.featured) a {
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+    .price-card.featured a {
+      background: white;
+      color: var(--amber);
+      border: none;
+    }
+
+    .delivery-line {
+      text-align: center;
+      margin-top: 2rem;
+      font-weight: 600;
+      color: var(--steel);
+    }
+    .gulf-trust {
+      text-align: center;
+      margin-top: 0.75rem;
+      font-size: 0.7rem;
+      color: var(--steel);
+      letter-spacing: 0.02em;
+    }
+    .guarantee-box {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .guarantee-inner {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: rgba(217, 138, 46, 0.1);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--steel);
+    }
+    .guarantee-inner span { color: var(--amber); margin-right: 6px; }
+
+    /* CONTACT */
+    #contact {
+      background: var(--ink);
+      color: white;
+      text-align: center;
+      padding: 4rem 0;
+    }
+    #contact h2 { font-family: var(--ff-head); margin-bottom: 0.5rem; }
+    .btn-whatsapp {
+      background: #25D366;
+      color: white;
+      padding: 0.9rem 2rem;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 1rem;
+      border-radius: 50px;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: var(--steel);
+      border-top: 1px solid var(--mist);
+    }
+
+    @media (max-width: 900px) {
+      #hero, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      #hero { text-align: center; padding-top: 5rem; }
+      .process-steps { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">FIELD<span>REPORT</span></a>
+  <ul class="nav-links">
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="https://wa.me/2347030001055" class="nav-cta">WhatsApp</a></li>
+  </ul>
+</nav>
+
+<section id="hero" class="container">
+  <div class="hero-text">
+    <h1>Daily site voice notes → <br><em>Consultant-ready reports</em></h1>
+
+    <div class="authority-line">For site supervisors, QA/QC engineers, and construction admins</div>
+    <div class="report-types">Used for: Daily Logs · HSE Reports · Progress Updates · Delay Reports</div>
+    <div class="pain-trigger">If you are still typing daily reports manually, this replaces that work.</div>
+
+    <p style="margin-top: 1rem;">Send voice notes and photos. We convert them into structured, professional reports. No app needed.</p>
+
+    <a href="https://wa.me/2347030001055?text=I%20want%20to%20claim%20my%20free%202%20reports%20today" class="btn-primary">
+      Start Free Trial (Send First Voice Note Today)
+    </a>
+    <div class="friction-killer">No signup · No app · WhatsApp only</div>
+
+    <div class="trust-block">
+      ✔ <b>Structured to match site reporting standards</b><br>
+      ✔ <b>Works with voice notes + photos</b><br>
+      ✔ <b>No app required</b> (WhatsApp only)<br>
+      ✔ <b>Delivered ready</b> for consultant submission
+    </div>
+
+    <div class="process-flow">
+      <div class="process-label">How it works</div>
+      <div class="process-steps">
+        <span class="step">1️⃣ Send voice note on WhatsApp</span>
+        <span class="arrow">→</span>
+        <span class="step">2️⃣ We structure into report</span>
+        <span class="arrow">→</span>
+        <span class="step">3️⃣ PDF delivered same day</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p style="font-size: 13px; color: var(--steel); margin-bottom: 10px; font-weight: 600;">
+      Real examples of what you will receive:
+    </p>
+
+    <div class="sample-box">
+      <strong>🏗️ Concrete Progress</strong>
+      <a href="#" class="btn-view-pdf">📄 View Sample (Consultant Format)</a>
+      <div class="sample-desc">Includes: pour completion, slump test, manpower count, next actions</div>
+    </div>
+
+    <div class="sample-box">
+      <strong>👷 Manpower & Safety</strong>
+      <a href="#" class="btn-view-pdf">📄 View Sample (Consultant Format)</a>
+      <div class="sample-desc">Includes: crew count by trade, PPE compliance, incident log, HSE notes</div>
+    </div>
+
+    <div class="sample-box">
+      <strong>🚚 Material Delivery</strong>
+      <a href="#" class="btn-view-pdf">📄 View Sample (Consultant Format)</a>
+      <div class="sample-desc">Includes: order status, delay impact, ETA, recommended actions</div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="container">
+  <div class="section-title">
+    <h2>Simple Pricing</h2>
+    <p style="color: var(--steel);">Start with 2 free reports. No commitment.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <h3>Free Trial</h3>
+      <div class="price-amount">$0</div>
+      <p>First 2 reports</p>
+      <a href="https://wa.me/2347030001055?text=I%20want%20to%20try%20the%20free%202%20reports">Claim Free Trial →</a>
+    </div>
+
+    <div class="price-card featured">
+      <h3>Pay As You Go</h3>
+      <div class="price-amount">$15</div>
+      <p>Per report</p>
+      <a href="https://wa.me/2347030001055?text=I%20want%20to%20start%20Pay%20As%20You%20Go">Get Started →</a>
+    </div>
+
+    <div class="price-card">
+      <h3>Batch</h3>
+      <div class="price-amount">$40</div>
+      <p>5 reports ($8 each)</p>
+      <a href="https://wa.me/2347030001055?text=I%20want%20to%20buy%20a%20batch%20of%205%20reports">Buy Batch →</a>
+    </div>
+  </div>
+
+  <div class="delivery-line">
+    Delivery: Same day (4–8 hours) · Express: 2–4 hours (+$10)
+  </div>
+
+  <div class="gulf-trust">
+    Formatted to match standard construction daily reporting structure used across Gulf projects (UAE, KSA, Qatar).
+  </div>
+
+  <div class="guarantee-box">
+    <div class="guarantee-inner">
+      <span>🛡️</span> GUARANTEE: If the report is not usable for manager submission, it does not count as a paid report.
+    </div>
+  </div>
+
+  <p style="text-align: center; margin-top: 2rem; font-size: 0.85rem; color: var(--steel);">
+    Engineers typically spend 1–2 hours writing reports daily. This reduces it to under 2 minutes for $15.
+  </p>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <h2>Ready to reclaim your time?</h2>
+    <p>Send us a message to start your 2-report free trial today.</p>
+    <a href="https://wa.me/2347030001055" class="btn-whatsapp">
+      📱 Chat with us on WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  © 2026 FieldReport — Professional site reporting for field teams via WhatsApp
+</footer>
+
+</body>
+</html>
